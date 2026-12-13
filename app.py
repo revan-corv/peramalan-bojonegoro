@@ -36,6 +36,7 @@ DEFAULTS = {"k_est": 100, "k_batas": False, "k_depth": 5, "k_split": 2, "k_leaf"
             "k_eval": "One-step-ahead"}
 for k, v in DEFAULTS.items():
     st.session_state.setdefault(k, v)
+st.session_state.setdefault("k_mode", "manual")
 
 
 def isi_pengaturan(p):
@@ -53,15 +54,16 @@ def terapkan_tuning():
 
 
 def samakan_colab():
+    st.session_state["k_mode"] = "colab"
     isi_pengaturan(COLAB["best_params"])
     st.session_state.update({"k_boot": True, "k_lags": 3, "k_bulan": False,
                              "k_splitmode": "Jumlah bulan terakhir", "k_splitval": 12,
                              "k_eval": "One-step-ahead"})
 
 
-def reset_default():
-    for k, v in DEFAULTS.items():
-        st.session_state[k] = v
+def atur_sendiri():
+    # Beralih ke konfigurasi manual tanpa mengubah nilai parameter yang sedang dipakai.
+    st.session_state["k_mode"] = "manual"
 
 
 # ----------------------------------------------------------------------------
@@ -216,7 +218,7 @@ with st.expander("Panduan singkat: cara memakai halaman ini", expanded=False):
         "1. **Pilih data** di sidebar. Boleh pakai data bawaan, unggah file sendiri, atau ketik manual. "
         "Anda juga bisa menambah harga bulan baru di tab **Data**.\n"
         "2. **Atur model** di sidebar. Tidak paham istilahnya? Arahkan kursor ke tanda tanya (?) di sebelah pengaturan. "
-        "Tombol **Samakan dengan Colab** mengisi semuanya sesuai hasil penelitian.\n"
+        "Tombol **Samakan dengan Colab** mengisi parameter sesuai Google Colab, sedangkan **Atur Sendiri** memungkinkan Anda mengubah parameter secara manual.\n"
         "3. **Lihat hasilnya** di bawah. Hasil langsung berubah setiap pengaturan diganti.\n\n"
         "Hasil pembanding Google Colab tetap digunakan saat Anda memilih **Samakan dengan Colab**.")
 
