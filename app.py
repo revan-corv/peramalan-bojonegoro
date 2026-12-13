@@ -131,7 +131,12 @@ sb.subheader("Langkah 2 · Atur model")
 b1, b2 = sb.columns(2)
 b1.button("Samakan dengan Colab", on_click=samakan_colab, use_container_width=True,
           help="Mengisi semua pengaturan sesuai hasil di halaman Hasil Penelitian.")
-b2.button("Kembalikan awal", on_click=reset_default, use_container_width=True)
+b2.button("Atur Sendiri", on_click=atur_sendiri, use_container_width=True,
+          help="Gunakan dan ubah parameter secara manual sesuai kebutuhan.")
+if st.session_state["k_mode"] == "colab":
+    sb.caption("Mode aktif: konfigurasi Google Colab. Anda tetap dapat mengubah parameter di bawah.")
+else:
+    sb.caption("Mode aktif: konfigurasi manual. Atur parameter model sesuai kebutuhan.")
 
 split_mode = sb.selectbox("Pembagian data belajar : ujian", ["80:20", "70:30", "90:10", "Jumlah bulan terakhir"],
                           key="k_splitmode",
