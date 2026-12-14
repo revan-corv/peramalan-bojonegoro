@@ -376,13 +376,13 @@ try:
         edit = edit.dropna()
         if len(edit) < 20:
             st.markdown('<div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>', unsafe_allow_html=True)
-            st.title("Forecast Harga Beras")
+            st.title("Forecast Harga Beras Kabupaten Bojonegoro")
             st.info(f"Data manual baru {len(edit)} baris. Minimal sekitar 20 bulan agar model bisa belajar.")
             st.stop()
         tabel_data = edit.set_index(pd.to_datetime(edit["Tanggal"]))[["Harga"]]
 except Exception as e:
     st.markdown('<div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>', unsafe_allow_html=True)
-    st.title("Forecast Harga Beras")
+    st.title("Forecast Harga Beras Kabupaten Bojonegoro")
     st.error(f"Gagal membaca data: {e}")
     st.stop()
 
@@ -406,13 +406,13 @@ try:
     series = rapikan_series(s_dasar, interpolasi)
 except ValueError as e:
     st.markdown('<div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>', unsafe_allow_html=True)
-    st.title("Forecast Harga Beras")
+    st.title("Forecast Harga Beras Kabupaten Bojonegoro")
     st.error(str(e))
     st.stop()
 
 sb.subheader("Langkah 2 · Atur model")
 b1, b2 = sb.columns(2)
-b1.button("Samakan dengan Colab", on_click=samakan_colab, use_container_width=True,
+b1.button("Akurasi Terbaik", on_click=samakan_colab, use_container_width=True,
           help="Mengisi semua pengaturan sesuai hasil di halaman Hasil Penelitian.")
 b2.button("Atur Sendiri", on_click=atur_sendiri, use_container_width=True,
           help="Gunakan dan ubah parameter secara manual sesuai kebutuhan.")
@@ -502,7 +502,7 @@ st.markdown(
     f"""
     <div class="hero-card">
         <div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>
-        <h1 class="hero-title">Forecast Harga Beras</h1>
+        <h1 class="hero-title">Forecast Harga Beras Kabupaten Bojonegoro</h1>
         <p class="hero-sub">{target} · data {nama_bulan(series.index[0])} – {nama_bulan(series.index[-1])} ({len(series)} bulan)</p>
     </div>
     """,
