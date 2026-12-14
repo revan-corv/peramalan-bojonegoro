@@ -1,21 +1,298 @@
-"""Aplikasi satu halaman untuk forecast harga beras."""
+"""Aplikasi satu halaman untuk forecast harga beras di Kabupaten Bojonegoro."""
 import streamlit as st
 
-st.set_page_config(page_title="Forecast Harga Beras Bojonegoro", layout="wide")
+st.set_page_config(
+    page_title="Forecast Harga Beras Bojonegoro",
+    page_icon="🌾",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ----------------------------------------------------------------------------
+# Tema (Light & Dark)
+# ----------------------------------------------------------------------------
+st.session_state.setdefault("tema", "Light")
+
+THEMES = {
+    "Light": {
+        "bg_gradient": "radial-gradient(circle at 10% 10%, rgba(13, 148, 136, 0.10) 0%, transparent 45%), radial-gradient(circle at 90% 15%, rgba(99, 102, 241, 0.10) 0%, transparent 45%), linear-gradient(180deg, #F1F5F9 0%, #F8FAFC 100%)",
+        "sidebar_bg": "rgba(255, 255, 255, 0.82)",
+        "card_bg": "rgba(255, 255, 255, 0.72)",
+        "card_hover": "rgba(255, 255, 255, 0.90)",
+        "input_bg": "#FFFFFF",
+        "popover_bg": "#FFFFFF",
+        "border": "rgba(226, 232, 240, 0.9)",
+        "text": "#0F172A",
+        "muted": "#475569",
+        "accent": "#0D9488",
+        "accent_2": "#6366F1",
+        "accent_soft": "rgba(13, 148, 136, 0.12)",
+        "orange": "#EA580C",
+        "orange_fill": "rgba(234, 88, 12, 0.16)",
+        "grey": "#94A3B8",
+        "grid": "rgba(148, 163, 184, 0.18)",
+        "shadow": "0 8px 32px rgba(15, 23, 42, 0.06)",
+    },
+    "Dark": {
+        "bg_gradient": "radial-gradient(circle at 12% 12%, rgba(45, 212, 191, 0.12) 0%, transparent 42%), radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.12) 0%, transparent 42%), linear-gradient(180deg, #070B14 0%, #0B1120 100%)",
+        "sidebar_bg": "rgba(15, 23, 42, 0.78)",
+        "card_bg": "rgba(22, 32, 50, 0.62)",
+        "card_hover": "rgba(30, 41, 59, 0.78)",
+        "input_bg": "#1E293B",
+        "popover_bg": "#1E293B",
+        "border": "rgba(255, 255, 255, 0.09)",
+        "text": "#F8FAFC",
+        "muted": "#94A3B8",
+        "accent": "#2DD4BF",
+        "accent_2": "#818CF8",
+        "accent_soft": "rgba(45, 212, 191, 0.14)",
+        "orange": "#FB923C",
+        "orange_fill": "rgba(251, 146, 60, 0.18)",
+        "grey": "#64748B",
+        "grid": "rgba(148, 163, 184, 0.12)",
+        "shadow": "0 8px 32px rgba(0, 0, 0, 0.45)",
+    },
+}
+
+T = THEMES[st.session_state["tema"]]
 
 st.markdown(
-    """
+    f"""
     <style>
-    .block-container {padding-top: 2.2rem; max-width: 1150px;}
-    [data-testid="stMetricValue"] {font-size: 1.55rem;}
-    h1 {font-size: 1.9rem !important;}
-    h2 {font-size: 1.35rem !important; margin-top: 1.2rem;}
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {{
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }}
+
+    .stApp {{
+        background: {T['bg_gradient']};
+        background-attachment: fixed;
+        color: {T['text']};
+    }}
+
+    [data-testid="stHeader"] {{
+        background-color: transparent;
+    }}
+
+    [data-testid="stSidebar"] {{
+        background: {T['sidebar_bg']};
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-right: 1px solid {T['border']};
+    }}
+
+    [data-testid="stSidebar"] * {{
+        color: {T['text']};
+    }}
+
+    .block-container {{
+        padding-top: 1.6rem;
+        padding-bottom: 3rem;
+        max-width: 1200px;
+    }}
+
+    h1, h2, h3, h4, p, span, label, .stMarkdown {{
+        color: {T['text']};
+    }}
+    [data-testid="stCaptionContainer"] p {{
+        color: {T['muted']} !important;
+    }}
+
+    /* Glass Hero Banner */
+    .hero-card {{
+        background: {T['card_bg']};
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid {T['border']};
+        border-radius: 20px;
+        padding: 1.5rem 1.8rem;
+        margin-bottom: 1.2rem;
+        box-shadow: {T['shadow']};
+        position: relative;
+        overflow: hidden;
+    }}
+    .hero-card::before {{
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, {T['accent']}, {T['accent_2']}, {T['orange']});
+    }}
+    .hero-badge {{
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.28rem 0.8rem;
+        border-radius: 999px;
+        background: {T['accent_soft']};
+        color: {T['accent']};
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        margin-bottom: 0.6rem;
+        border: 1px solid {T['border']};
+    }}
+    .hero-title {{
+        font-size: 2.05rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        margin: 0 0 0.25rem 0;
+        background: linear-gradient(135deg, {T['text']} 0%, {T['accent']} 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }}
+    .hero-sub {{
+        color: {T['muted']};
+        font-size: 0.92rem;
+        margin: 0;
+    }}
+
+    /* Glass KPI Cards */
+    .kpi-card {{
+        background: {T['card_bg']};
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid {T['border']};
+        border-radius: 16px;
+        padding: 1.1rem 1.2rem;
+        box-shadow: {T['shadow']};
+        transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        height: 100%;
+    }}
+    .kpi-card:hover {{
+        transform: translateY(-3px);
+        background: {T['card_hover']};
+        border-color: {T['accent']};
+    }}
+    .kpi-label {{
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: {T['muted']};
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.45rem;
+    }}
+    .kpi-value {{
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: {T['text']};
+        letter-spacing: -0.02em;
+        margin-bottom: 0.2rem;
+    }}
+    .kpi-hint {{
+        font-size: 0.75rem;
+        color: {T['muted']};
+    }}
+
+    /* Metric & Border Containers */
+    [data-testid="stVerticalBlockBorderWrapper"] {{
+        background: {T['card_bg']};
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid {T['border']} !important;
+        border-radius: 16px !important;
+        box-shadow: {T['shadow']};
+    }}
+
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {{
+        gap: 0.5rem;
+        background: {T['card_bg']};
+        backdrop-filter: blur(12px);
+        padding: 0.35rem;
+        border-radius: 14px;
+        border: 1px solid {T['border']};
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        border-radius: 10px;
+        padding: 0.5rem 1rem;
+        color: {T['muted']};
+        font-weight: 600;
+        border: none !important;
+    }}
+    .stTabs [aria-selected="true"] {{
+        background: {T['accent_soft']} !important;
+        color: {T['accent']} !important;
+    }}
+
+    /* Inputs, Dropdowns & Popovers (high specificity to override Emotion/BaseWeb) */
+    html body .stApp div[data-baseweb="select"] > div,
+    html body .stApp div[data-baseweb="select"] > div > div,
+    html body .stApp div[data-baseweb="input"],
+    html body .stApp div[data-baseweb="input"] > div,
+    html body .stApp div[data-baseweb="base-input"],
+    html body .stApp div[data-testid="stNumberInput"] div[data-baseweb="input"] {{
+        background-color: {T['input_bg']} !important;
+        border-color: {T['border']} !important;
+        color: {T['text']} !important;
+        border-radius: 10px !important;
+    }}
+    html body .stApp div[data-baseweb="select"] span,
+    html body .stApp div[data-baseweb="select"] div,
+    html body .stApp div[data-baseweb="select"] input,
+    html body .stApp div[data-baseweb="input"] input,
+    html body .stApp div[data-testid="stNumberInput"] input {{
+        color: {T['text']} !important;
+        -webkit-text-fill-color: {T['text']} !important;
+    }}
+    html body .stApp div[data-baseweb="select"] svg {{
+        fill: {T['text']} !important;
+    }}
+    html body .stApp div[data-testid="stNumberInput"] button {{
+        background-color: {T['input_bg']} !important;
+        color: {T['text']} !important;
+        border-color: {T['border']} !important;
+    }}
+    html body div[data-baseweb="popover"],
+    html body div[data-baseweb="popover"] > div,
+    html body div[data-baseweb="menu"],
+    html body ul[role="listbox"] {{
+        background-color: {T['popover_bg']} !important;
+        border: 1px solid {T['border']} !important;
+        border-radius: 10px !important;
+    }}
+    html body li[role="option"] {{
+        background-color: {T['popover_bg']} !important;
+        color: {T['text']} !important;
+    }}
+    html body li[role="option"]:hover,
+    html body li[role="option"][aria-selected="true"] {{
+        background-color: {T['accent_soft']} !important;
+        color: {T['accent']} !important;
+    }}
+
+    /* Buttons */
+    html body .stApp .stButton > button,
+    html body .stApp .stDownloadButton > button,
+    html body .stApp div[data-testid="stFormSubmitButton"] > button,
+    html body .stApp button[data-testid="baseButton-secondary"] {{
+        border-radius: 12px !important;
+        border: 1px solid {T['border']} !important;
+        background-color: {T['input_bg']} !important;
+        background: {T['input_bg']} !important;
+        color: {T['text']} !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease;
+    }}
+    .stButton > button:hover, .stDownloadButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {{
+        border-color: {T['accent']} !important;
+        color: {T['accent']} !important;
+        transform: translateY(-1px);
+    }}
+
+    /* Expander */
+    [data-testid="stExpander"] {{
+        background: {T['card_bg']};
+        backdrop-filter: blur(12px);
+        border: 1px solid {T['border']} !important;
+        border-radius: 14px !important;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-"""Halaman 2: ruang coba-coba. Pengguna bebas mengubah data dan pengaturan model."""
 import io
 
 import numpy as np
@@ -70,6 +347,8 @@ def atur_sendiri():
 # Sidebar
 # ----------------------------------------------------------------------------
 sb = st.sidebar
+sb.markdown("### 🎨 Tampilan")
+tema_pilihan = sb.radio("Tema", ["Light", "Dark"], horizontal=True, key="tema", label_visibility="collapsed")
 sb.divider()
 sb.subheader("Langkah 1 · Pilih data")
 sumber = sb.radio("Sumber data", ["Data bawaan (Bojonegoro)", "Unggah CSV/Excel", "Input manual"],
@@ -82,7 +361,8 @@ try:
         file = sb.file_uploader("File data", type=["csv", "xlsx", "xls"],
                                 help="Format: kolom Tahun + Bulan, atau kolom Tanggal, lalu satu atau lebih kolom harga.")
         if file is None:
-            st.title("Forecast Harga Beras")
+            st.markdown('<div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>', unsafe_allow_html=True)
+            st.title("Forecast Harga Beras Kabupaten Bojonegoro")
             st.info("Unggah file data di sidebar untuk memulai. Contoh format: kolom **Tanggal** dan **Harga**, "
                     "atau kolom **Tahun**, **Bulan**, dan kolom harga.")
             st.stop()
@@ -95,11 +375,13 @@ try:
                                              "Harga": st.column_config.NumberColumn(format="%.0f")})
         edit = edit.dropna()
         if len(edit) < 20:
+            st.markdown('<div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>', unsafe_allow_html=True)
             st.title("Forecast Harga Beras")
             st.info(f"Data manual baru {len(edit)} baris. Minimal sekitar 20 bulan agar model bisa belajar.")
             st.stop()
         tabel_data = edit.set_index(pd.to_datetime(edit["Tanggal"]))[["Harga"]]
 except Exception as e:
+    st.markdown('<div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>', unsafe_allow_html=True)
     st.title("Forecast Harga Beras")
     st.error(f"Gagal membaca data: {e}")
     st.stop()
@@ -123,6 +405,7 @@ if extra:
 try:
     series = rapikan_series(s_dasar, interpolasi)
 except ValueError as e:
+    st.markdown('<div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>', unsafe_allow_html=True)
     st.title("Forecast Harga Beras")
     st.error(str(e))
     st.stop()
@@ -215,8 +498,16 @@ with sb.expander("Cari pengaturan terbaik otomatis"):
 # ----------------------------------------------------------------------------
 # Halaman utama
 # ----------------------------------------------------------------------------
-st.title("Forecast Harga Beras")
-st.caption(f"{target} · data {nama_bulan(series.index[0])} – {nama_bulan(series.index[-1])} ({len(series)} bulan)")
+st.markdown(
+    f"""
+    <div class="hero-card">
+        <div class="hero-badge">🌾 Random Forest · Time Series Forecasting</div>
+        <h1 class="hero-title">Forecast Harga Beras</h1>
+        <p class="hero-sub">{target} · data {nama_bulan(series.index[0])} – {nama_bulan(series.index[-1])} ({len(series)} bulan)</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 with st.expander("Panduan singkat: cara memakai halaman ini", expanded=False):
     st.markdown(
@@ -257,44 +548,59 @@ else:
 
 c = st.columns(4)
 for col, (lbl, val, bantuan) in zip(c, [
-    ("Rata-rata meleset (MAE)", rp(mu["MAE"]) + "/kg", "Selisih rata-rata tebakan dan harga sebenarnya. Makin kecil makin baik."),
-    ("Penalti kesalahan besar (RMSE)", rp(mu["RMSE"]) + "/kg", "Seperti MAE, tetapi kesalahan besar dihitung lebih berat."),
-    ("Meleset dalam persen (MAPE)", f"{mu['MAPE']:.2f}%", "Di bawah 10% sangat baik, 10–20% baik, 20–50% cukup."),
-    ("R²", f"{mu['R2']:.3f}", "Makin dekat 1 makin baik. Negatif berarti lebih buruk daripada sekadar menebak harga rata-rata."),
+    ("Rata-rata meleset (MAE)", rp(mu["MAE"]) + "/kg", "Selisih rata-rata tebakan dan harga sebenarnya"),
+    ("Penalti kesalahan besar (RMSE)", rp(mu["RMSE"]) + "/kg", "Kesalahan besar dihitung lebih berat"),
+    ("Meleset dalam persen (MAPE)", f"{mu['MAPE']:.2f}%", "< 10% sangat baik · 10–20% baik"),
+    ("R² Score", f"{mu['R2']:.3f}", "Makin dekat 1 makin baik"),
 ]):
-    with col.container(border=True):
-        st.metric(lbl, val, help=bantuan)
+    col.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-label">{lbl}</div>
+            <div class="kpi-value">{val}</div>
+            <div class="kpi-hint">{bantuan}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs(
     ["Tebakan vs sebenarnya", "Detail pengujian", "Ramalan", "Data", "Pengaturan & penjelasan"])
 
-LAYOUT = dict(margin=dict(l=10, r=10, t=10, b=10), height=400, hovermode="x unified",
-              legend=dict(orientation="h", y=1.1), plot_bgcolor="white",
-              xaxis=dict(showgrid=False, title=None),
-              yaxis=dict(gridcolor="#eef0f2", title="Harga (Rp/kg)", tickformat=","))
+LAYOUT = dict(
+    margin=dict(l=10, r=10, t=20, b=10),
+    height=400,
+    hovermode="x unified",
+    legend=dict(orientation="h", y=1.12, font=dict(color=T["text"])),
+    paper_bgcolor="rgba(0,0,0,0)",
+    plot_bgcolor=T["card_bg"],
+    font=dict(color=T["text"], family="Plus Jakarta Sans, sans-serif"),
+    xaxis=dict(showgrid=False, title=None, tickfont=dict(color=T["muted"])),
+    yaxis=dict(gridcolor=T["grid"], title="Harga (Rp/kg)", tickformat=",", tickfont=dict(color=T["muted"])),
+)
 
 with tab1:
     tampil_latih = st.checkbox("Tampilkan juga data bahan belajar", value=False)
     fig = go.Figure()
     if tampil_latih:
         s_latih = series.loc[hasil["idx_latih"]]
-        fig.add_scatter(x=s_latih.index, y=s_latih.values, name="Bahan belajar", line=dict(color=GREY, width=1.5))
+        fig.add_scatter(x=s_latih.index, y=s_latih.values, name="Bahan belajar", line=dict(color=T["grey"], width=1.5))
     fig.add_scatter(x=tu.index, y=tu["Aktual"], name="Harga sebenarnya", mode="lines+markers",
-                    line=dict(color=TEAL, width=2.5))
+                    line=dict(color=T["accent"], width=2.5))
     fig.add_scatter(x=tu.index, y=tu["Prediksi"], name="Tebakan model", mode="lines+markers",
-                    line=dict(color=ORANGE, width=2.5, dash="dot"))
+                    line=dict(color=T["orange"], width=2.5, dash="dot"))
     fig.update_layout(**LAYOUT)
-    st.plotly_chart(fig)
-    st.caption("Makin berdekatan garis hijau dan oranye, makin bagus modelnya.")
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption("Makin berdekatan garis hijau/toska dan oranye, makin bagus modelnya.")
 
 with tab2:
     tampil = tu.copy()
     tampil.insert(0, "Bulan", [nama_bulan(d) for d in tampil.index])
     st.dataframe(tampil.rename(columns={"Error": "Selisih (aktual − tebakan)", "Abs Error": "Selisih mutlak",
                                         "APE (%)": "Selisih (%)"}).round(2), hide_index=True)
-    fig = go.Figure(go.Bar(x=tu.index, y=tu["Error"], marker_color=[TEAL if e >= 0 else ORANGE for e in tu["Error"]]))
+    fig = go.Figure(go.Bar(x=tu.index, y=tu["Error"], marker_color=[T["accent"] if e >= 0 else T["orange"] for e in tu["Error"]]))
     fig.update_layout(**{**LAYOUT, "height": 280, "yaxis_title": "Selisih (Rp/kg)", "showlegend": False})
-    st.plotly_chart(fig)
+    st.plotly_chart(fig, use_container_width=True)
     st.caption("Batang hijau: tebakan lebih rendah dari harga sebenarnya. Batang oranye: tebakan lebih tinggi.")
     st.markdown("**Nilai kesalahan: bahan belajar vs ujian**")
     st.dataframe(pd.DataFrame({"Bahan belajar": ml, "Ujian": mu}).T[["MAE", "RMSE", "MAPE", "R2"]].round(3))
@@ -306,15 +612,15 @@ with tab3:
     n_hist = st.slider("Berapa bulan riwayat ditampilkan", 12, len(series), min(36, len(series)))
     hist = series.iloc[-n_hist:]
     fig = go.Figure()
-    fig.add_scatter(x=hist.index, y=hist.values, name="Harga sebenarnya", line=dict(color=TEAL, width=2.5))
+    fig.add_scatter(x=hist.index, y=hist.values, name="Harga sebenarnya", line=dict(color=T["accent"], width=2.5))
     fig.add_scatter(x=fc.index, y=fc["Atas"], line=dict(width=0), showlegend=False, hoverinfo="skip")
     fig.add_scatter(x=fc.index, y=fc["Bawah"], line=dict(width=0), fill="tonexty",
-                    fillcolor="rgba(224,122,63,0.18)", name="Kisaran kemungkinan", hoverinfo="skip")
+                    fillcolor=T["orange_fill"], name="Kisaran kemungkinan", hoverinfo="skip")
     sambung = pd.concat([hist.iloc[[-1]].rename("Prediksi"), fc["Prediksi"]])
     fig.add_scatter(x=sambung.index, y=sambung.values, name="Ramalan", mode="lines+markers",
-                    line=dict(color=ORANGE, width=2.5, dash="dot"))
+                    line=dict(color=T["orange"], width=2.5, dash="dot"))
     fig.update_layout(**LAYOUT)
-    st.plotly_chart(fig)
+    st.plotly_chart(fig, use_container_width=True)
     out = fc.copy()
     out.insert(0, "Bulan", [nama_bulan(d) for d in out.index])
     out = out.rename(columns={"Prediksi": "Ramalan (Rp/kg)", "Bawah": "Kisaran bawah", "Atas": "Kisaran atas"})
@@ -368,10 +674,17 @@ with tab5:
         st.markdown("**Harga bulan mana yang paling berpengaruh**")
         imp = hasil["importance"].rename(index=lambda n: n.replace("Lag_", "").join(["", " bulan sebelumnya"])
                                          if n.startswith("Lag_") else "Nama bulan")
-        fig = go.Figure(go.Bar(x=imp.values, y=imp.index, orientation="h", marker_color=TEAL))
-        fig.update_layout(margin=dict(l=10, r=10, t=10, b=10), height=260, plot_bgcolor="white",
-                          xaxis=dict(gridcolor="#eef0f2"))
-        st.plotly_chart(fig)
+        fig = go.Figure(go.Bar(x=imp.values, y=imp.index, orientation="h", marker_color=T["accent"]))
+        fig.update_layout(
+            margin=dict(l=10, r=10, t=10, b=10),
+            height=260,
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor=T["card_bg"],
+            font=dict(color=T["text"], family="Plus Jakarta Sans, sans-serif"),
+            xaxis=dict(gridcolor=T["grid"], tickfont=dict(color=T["muted"])),
+            yaxis=dict(tickfont=dict(color=T["muted"])),
+        )
+        st.plotly_chart(fig, use_container_width=True)
     if "tuned" in st.session_state:
         st.markdown("**Hasil pencarian otomatis (10 teratas)**")
         st.dataframe(st.session_state["tuned"]["tabel"].head(10).round(3), hide_index=True)
